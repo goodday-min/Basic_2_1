@@ -35,12 +35,11 @@
 | 데이터 계약 | dataclass, 타입 힌트, 입력 검증 |
 | 저장 안정성 | 임시 파일 작성 후 원자적 교체 |
 
-개발 환경은 Python 3.10 이상이며 별도 pip 설치가 필요하지 않다. 
-GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
 
 ### 미션 개요
 
-콘솔 가계부를 구현하면서 파일 기반 저장, 클래스와 모듈 분리, 제너레이터 스트리밍, 데코레이터, 타입 힌트를 실제 서비스 구조에 적용한다. 목표는 기능 구현을 넘어 유지보수 가능한 설계와 데이터 안전성을 확보하는 것이다.
+콘솔 가계부를 구현하면서 파일 기반 저장, 클래스와 모듈 분리, 제너레이터 스트리밍, 데코레이터, 타입 힌트를 실제 서비스 구조에 적용한다.   
+목표는 기능 구현을 넘어 유지보수 가능한 설계와 데이터 안전성을 확보하는 것이다.
 
 ### 1.1 서비스의 설계 기준
 
@@ -70,8 +69,8 @@ GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
 | `import` | `-from` CSV 경로 | 거래 일괄 등록 및 건수 출력 |
 | `export` | `-out`과 월 또는 기간 옵션 | CSV 생성 및 건수 출력 |
 
-필수 기술 조건은 3개 이상 저장 파일, 3개 이상 모듈, 2개 이상 클래스, dataclass 또는 동등한 모델, 제너레이터, 실제 적용된 데코레이터, 타입 힌트, 오류 메시지와 종료 코드다.   
-선택 과제 중 저장 원자성 강화, 백업, 반복 내역, 콘솔 표 정렬을 반영했다.
+>필수 기술 조건은 3개 이상 저장 파일, 3개 이상 모듈, 2개 이상 클래스, dataclass 또는 동등한 모델, 제너레이터, 실제 적용된 데코레이터, 타입 힌트, 오류 메시지와 종료 코드다.     
+>선택 과제 중 저장 원자성 강화, 백업, 반복 내역, 콘솔 표 정렬을 반영했다.
 
 ### 필수 구현 기능 간의 관계
 
@@ -83,6 +82,7 @@ GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
 
 ## 3. 실행 방법
 
+개발 환경은 Python 3.10 이상이며 별도 pip 설치가 필요하지 않다.   
 프로젝트 최상위 폴더에서 실행한다.
 
 ```bash
@@ -90,6 +90,8 @@ python --version
 python -m budget_app -help
 python -m budget_app add -help
 ```
+ 
+GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
 
 ### 3.1 거래 추가 예시
 
@@ -132,20 +134,20 @@ python -m budget_app export -month 2026-12 -out december.csv
 python -m budget_app export -from 2026-12-01 -to 2026-12-31 -out report.csv
 ```
 
->`UUID`는 실제 거래 ID로 바꾼다.     
->`search`, `list`, `summary`, `export`, `import`, `delete`는 옵션 인자 방식으로 사용한다.   
->`update`도 옵션 인자 방식으로 고정한다.   
->`-tags ""`로 태그를 비울 수 있다.   
->`add`와 카테고리 추가·삭제는 대화형으로 입력한다.  
->모든 명령은 `-help`로 사용 방법을 확인할 수 있다.   
->옵션은 평가 기준에 맞춰 한 개의 하이픈(`-`)을 사용하며, 기존 두 개 하이픈(`--`) 표기도 함께 지원한다.   
->데이터 경로 변경 옵션은 하위 명령 앞에 둔다.  
+- 명령어를 실행할 때 `UUID`는 실제 거래 ID로 바꿔 입력한다.   
+- `search`, `list`, `summary`, `export`, `import`, `delete`는 옵션 인자 방식이며, `update`도 옵션 인자 방식으로 고정되어 있다. `-tags ""`를 사용하면 기존 태그를 비울 수 있다.  
+- `add`와 카테고리 추가·삭제는 대화형으로 입력한다.   
+- 모든 명령은 `-help`로 사용 방법을 확인할 수 있다.    
+- 옵션은 평가 기준에 맞춰 한 개의 하이픈(`-`)을 기본으로 사용하며, 호환성을 위해 두 개의 하이픈(`--`) 표기도 함께 지원한다.  
+
+>기본 저장 폴더는 `./data`이며, `-data-dir` 옵션을 명령어 앞에 지정하면 저장 위치를 바꿀 수 있다. 
+>다음 예시는 실제 데이터와 분리된 `./test_data` 폴더를 사용해 거래 목록을 조회하는 방법이다.
 
 ```bash
 python -m budget_app -data-dir ./test_data list
 ```
-
-명령어 옵션은 평가 기준에 맞춰 `-limit`, `-month`처럼 한 개의 하이픈으로 표기한다. 호환성을 위해 `--limit`, `--month`처럼 두 개의 하이픈을 사용해도 동작한다.
+- data-dir`로 지정한 폴더가 없으면 프로그램이 필요한 저장 폴더와 JSONL 파일을 생성한다. 
+- `-limit`, `-month`처럼 한 개의 하이픈을 사용하는 것이 평가 기준이며, `--limit`, `--month`처럼 두 개의 하이픈을 사용해도 동작한다.
 
 ### 3.3 예산 설정 및 조회
 
@@ -156,6 +158,7 @@ python -m budget_app budget set -month 2026-12 -amount 100000
 ```
 
 설정이 성공하면 다음과 같이 저장 성공 메시지를 출력한다.
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/0330029a-6490-4862-80d3-a7e5a499de15" />
 
 ```text
 [예산 설정 완료] 2026-12: 100,000원
@@ -166,6 +169,7 @@ python -m budget_app budget set -month 2026-12 -amount 100000
 ```bash
 python -m budget_app summary -month 2026-12 -top 3
 ```
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/6ff6b121-a0e7-4ba0-8022-db06d6f53d0f" />
 
 ```text
 설정 예산: 100,000원 | 사용률: 105.0% | 남은 예산: -5,000원
@@ -200,6 +204,7 @@ python -m budget_app backup
 ```
 
 예시 출력:
+<img width="848" height="52" alt="image" src="https://github.com/user-attachments/assets/0b0912a9-5f3d-454e-abf5-dfa969e3fdd2" />
 
 ```text
 [백업 완료] 4개 파일 | 저장 위치: data/backups/20261215_143000
@@ -226,6 +231,7 @@ ID                                   | 날짜       | 유형      | 카테고리
 -------------------------------------+------------+-----------+----------+------------+--------------+-----
 ...
 ```
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/5dc90669-b0d6-4464-a42c-753150822ea8" />
 
 
 ## 4. 프로그램 구조와 실행 흐름
@@ -234,7 +240,8 @@ ID                                   | 날짜       | 유형      | 카테고리
 
 아키텍처는 프로그램을 구성하는 요소, 각 요소의 책임, 요소 사이의 연결 및 의존 관계를 결정하는 전체 설계다. 폴더 구조는 그 설계를 파일로 표현한 결과이지 아키텍처 자체는 아니다.
 
-이번 프로젝트는 CLI 기반 단일 프로세스 프로그램이므로 별도 서버나 데이터베이스 없이 **계층형 아키텍처(Layered Architecture)** 를 적용한다. 입력 방식, 업무 규칙, 저장 방식을 분리하여 변경의 영향을 제한하는 것이 목적이다.
+이번 프로젝트는 CLI 기반 단일 프로세스 프로그램이므로 별도 서버나 데이터베이스 없이 **계층형 아키텍처(Layered Architecture)** 를 적용한다.   
+입력 방식, 업무 규칙, 저장 방식을 분리하여 변경의 영향을 제한하는 것이 목적이다.
 
 | 설계 기준 | 한 파일에 모든 기능 구현 | 계층형 구조 |
 |---|---|---|
