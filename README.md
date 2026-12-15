@@ -160,26 +160,21 @@ python -m budget_app summary -month 2026-12 -top 3
 
 ### 3.4 최종 결과물 화면 캡처
 
-아래 표에 각 기능을 실행한 터미널 화면을 캡처해 삽입한다. 캡처 파일은 `docs/screenshots/final/` 폴더에 저장하고, 빈 칸에는 Markdown 이미지 링크를 넣는다.
-
 | 번호 | 기능 | 실행 예시 | 화면에서 확인할 내용 | 캡처 삽입 공간 |
 |---:|---|---|---|---|
-| 1 | 거래 추가 | `python -m budget_app add` | 대화형 입력, 저장 성공 메시지, 생성된 ID | 캡처 삽입<br><br><br> |
-| 2 | 거래 목록 | `python -m budget_app list -limit 5` | 최신순 거래 목록과 제한 개수 | 캡처 삽입<br><br><br> |
-| 3 | 거래 검색 | `python -m budget_app search -category 식비 -type expense` | 검색 조건과 검색 결과 | 캡처 삽입<br><br><br> |
-| 4 | 월별 요약 | `python -m budget_app summary -month 2026-12 -top 3` | 총수입, 총지출, 잔액, 지출 TOP N | 캡처 삽입<br><br><br> |
-| 5 | 예산 설정·조회 | `python -m budget_app budget set -month 2026-12 -amount 100000` | 예산 저장 성공 및 summary의 사용률·경고 | 캡처 삽입<br><br><br> |
-| 6 | 카테고리 관리 | `python -m budget_app category list` | 카테고리 목록·추가·삭제 및 사용 중 삭제 차단 | 캡처 삽입<br><br><br> |
-| 7 | 거래 수정 | `python -m budget_app update -id UUID -amount 12000` | 수정 성공 메시지와 변경된 거래 | 캡처 삽입<br><br><br> |
-| 8 | 거래 삭제 | `python -m budget_app delete -id UUID` | 삭제 성공 또는 없는 ID의 데이터 없음 메시지 | 캡처 삽입<br><br><br> |
-| 9 | CSV 가져오기·내보내기 | `import -from sample.csv` / `export -out report.csv -month 2026-12` | 처리 건수와 CSV 생성 결과 | 캡처 삽입<br><br><br> |
-| 10 | 오류·종료 코드 | 잘못된 ID 또는 옵션 실행 | 원인·해결 힌트, traceback 없음, 종료 코드 | 캡처 삽입<br><br><br> |
+| 1 | 거래 추가 | `python -m budget_app add` | 대화형 입력, 저장 성공 메시지, 생성된 ID | <img width="840" height="468" alt="image" src="https://github.com/user-attachments/assets/c6e96343-cc99-4d5e-b28e-059ef75c36a4" />|
+| 2 | 거래 목록 | `python -m budget_app list -limit 5` | 최신순 거래 목록과 제한 개수 |<img width="990" height="146" alt="image" src="https://github.com/user-attachments/assets/9dad86bc-8bbc-4093-b9f5-09207eece014" />|
+| 3 | 거래 검색 | `python -m budget_app search -category 식비 -type expense` | 검색 조건과 검색 결과 |<img width="1110" height="72" alt="image" src="https://github.com/user-attachments/assets/e3358a96-f0e1-4309-b0bf-719e949ea6e9" />|
+| 4 | 월별 요약 | `python -m budget_app summary -month 2026-12 -top 3` | 총수입, 총지출, 잔액, 지출 TOP N |<img width="1055" height="225" alt="image" src="https://github.com/user-attachments/assets/a792c8b6-88f1-44cf-8e70-aed67981b41a" />|
+| 5 | 예산 설정·조회 | `python -m budget_app budget set -month 2026-12 -amount 100000` | 예산 저장 성공 및 summary의 사용률·경고 |<img width="1166" height="52" alt="image" src="https://github.com/user-attachments/assets/dcf9a82a-0e33-4dd1-9396-f9c4508aa25d" />|
+| 6 | 카테고리 관리 | `python -m budget_app category list` | 카테고리 목록·추가·삭제 및 사용 중 삭제 차단 |<img width="910" height="225" alt="image" src="https://github.com/user-attachments/assets/f906655e-da1c-4ac0-bbf1-6c3c6ac80e0c" />|
+| 7 | 거래 수정 | `python -m budget_app update -id UUID -amount 12000` | 수정 성공 메시지와 변경된 거래 |<img width="1376" height="122" alt="image" src="https://github.com/user-attachments/assets/7049d749-1fe9-4d5f-bae4-57f2cec6433e" />|
+| 8 | 거래 삭제 | `python -m budget_app delete -id UUID` | 삭제 성공 또는 없는 ID의 데이터 없음 메시지 |<img width="1237" height="90" alt="image" src="https://github.com/user-attachments/assets/41c0186b-ccd8-4ba9-b35e-8abf87e91295" />|
+| 9 | CSV 가져오기·내보내기 | `import -from sample.csv` / `export -out report.csv -month 2026-12` | 처리 건수와 CSV 생성 결과 |<img width="1130" height="96" alt="image" src="https://github.com/user-attachments/assets/1c2ed2b3-22eb-46ec-83c5-bbeb4b3fe241" />|
+| 10 | 오류·종료 코드 | 잘못된 입력값 | [오류] 조회 건수는 양의 정수여야 합니다, 종료 코드(1) |<img width="1123" height="97" alt="image" src="https://github.com/user-attachments/assets/d25876ec-4291-4b4a-80e1-8a42c1a13301" />|
+| 11 | 오류·종료 코드 | 잘못된 ID | [데이터 없음] 해당 거래 ID의 거래가 없습니다, 종료 코드(1) |<img width="1372" height="95" alt="image" src="https://github.com/user-attachments/assets/7cde380c-fc26-4392-ba1c-c0f81c4b2568" />|
+| 12 | 오류·종료 코드 | 잘못된된 옵션 실행 | usage, unrecognized arguments, 종료 코드(2) |<img width="1357" height="116" alt="image" src="https://github.com/user-attachments/assets/f1e4407b-d324-45f4-a789-93b4d9de3c0d" />|
 
-캡처를 넣을 때는 빈 칸의 `캡처 삽입`을 이미지 링크로 교체한다.
-
-```markdown
-![거래 추가 실행 화면](docs/screenshots/final/add.png)
-```
 
 ## 4. 프로그램 구조와 실행 흐름
 
