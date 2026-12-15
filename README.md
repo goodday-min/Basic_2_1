@@ -2,7 +2,15 @@
 
 > Python 표준 라이브러리로 설계하는 파일 기반 CLI 가계부 — 데이터 영속성, 스트리밍 처리, 모듈화와 저장 안정성에 집중한 프로젝트
 
-`Python 3.10+` · `CLI` · `JSONL` · `CSV` · `unittest`
+| 구분 | 내용 |
+|---|---|
+| 개발 환경 | Python 3.10 이상 | 
+| 데이터 저장 | JSONL 또는 CSV | 
+| 사용 라이브러리 | Python 표준 라이브러리 | 
+| 핵심 기술 | 클래스, 모듈화, 제너레이터, 데코레이터, 타입 힌트 | 
+| 최종 결과물 | 용돈 기입장 프로그램 및 README.md | 
+
+- GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
 
 ## 목차
 
@@ -62,7 +70,7 @@
 
 ### 1.1 서비스의 설계 기준
 
-미션에서 강조하는 서비스는 기능의 수보다 **예외 상황에서 데이터가 안전하고 변경하기 쉬운 구조**를 갖추는 데 의미가 있다. 따라서 기능 구현과 설계 품질을 함께 평가한다.
+미션에서 강조하는 서비스는 기능의 수보다 **예외 상황에서 데이터가 안전하고 변경하기 쉬운 구조**를 갖추는 데 의미가 있다.  
 
 | 설계 질문 | 설계 목표 | 적용 방식 |
 |---|---|---|
@@ -84,15 +92,14 @@ python -m budget_app -help
 python -m budget_app add -help
 ```
  
-GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
-
 ### 2.1 저장 폴더 지정(-data-dir)
 
 >기본 저장 폴더는 `./data`이며, `-data-dir` 옵션을 명령어 앞에 지정하면 저장 위치를 바꿀 수 있다. 
 >다음 예시는 실제 데이터와 분리된 `./test_data` 폴더를 사용해 거래 목록을 조회하는 방법이다.
 
 ```bash
-python -m budget_app -data-dir ./test_data list
+python -m budget_app -data-dir ./test_data add   #새로운 저장 위치에 거래 등록  
+python -m budget_app -data-dir ./test_data list  #새로운 저장 위치의 거래 조회  
 ```
 - `-data-dir`로 지정한 폴더가 없으면 필요한 저장 폴더를 생성한다. 거래·예산 파일은 실제 저장 시 생성된다. 
 
@@ -100,20 +107,20 @@ python -m budget_app -data-dir ./test_data list
 
 ### 3.1 미션 요구사항과 주요 기능
 
-| 명령 | 입력 방식 | 처리 결과 |
-|---|---|---|
-| `add` | 대화형 | 거래 저장 및 UUID 출력 |
-| `list` | `-limit` (기본 10) | 최신 날짜순 거래 조회 |
-| `search` | `-from`, `-to`, `-category`, `-type`, `-q`, `-tag` 옵션 | 복합 조건 검색, 최신순 출력 |
-| `summary` | `-month`, `-top` (기본 3) | 수입·지출·잔액, 지출 TOP N, 예산 현황 |
-| `budget set` | `-month`, `-amount` 옵션 | 월별 예산 등록 또는 변경 |
-| `category add/list/remove` | 추가·삭제는 대화형 | 목록 관리, 사용 중인 카테고리 삭제 차단 |
-| `update` | `-id` 및 변경 필드 옵션 | 지정 필드만 수정, ID 유지 |
-| `delete` | `-id` 옵션 | 해당 거래 삭제 |
-| `import` | `-from` CSV 경로 | 거래 일괄 등록 및 건수 출력 |
-| `export` | `-out`과 월 또는 기간 옵션 | CSV 생성 및 건수 출력 |
+| 기능 | 명령 | 입력 방식 | 처리 결과 |
+| --- |---|---|---|
+| 거래 추가 | `add` | 대화형 | 거래 저장 및 UUID 출력 |
+| 거래 목록 | `list` | `-limit` (기본 10) | 최신 날짜순 거래 조회 |
+| 거래 검색 | `search` | `-from`, `-to`, `-category`, `-type`, `-q`, `-tag` 옵션 | 복합 조건 검색, 최신순 출력 |
+| 월별 요약 | `summary` | `-month`, `-top` (기본 3) | 수입·지출·잔액, 지출 TOP N, 예산 현황 |
+| 예산 설정·조회 | `budget set` | `-month`, `-amount` 옵션 | 월별 예산 등록 또는 변경 |
+| 카테고리 관리 | `category add/list/remove` | 추가·삭제는 대화형 | 목록 관리, 사용 중인 카테고리 삭제 차단 |
+| 거래 수정 | `update` | `-id` 및 변경 필드 옵션 | 지정 필드만 수정, ID 유지 |
+| 거래 삭제 | `delete` | `-id` 옵션 | 해당 거래 삭제 |
+| CSV 가져오기 | `import` | `-from` CSV 경로 | 거래 일괄 등록 및 건수 출력 |
+| CSV 내보내기 | `export` | `-out`과 월 또는 기간 옵션 | CSV 생성 및 건수 출력 |
 
->필수 기술 조건은 3개 이상 저장 파일, 3개 이상 모듈, 2개 이상 클래스, dataclass 또는 동등한 모델, 제너레이터, 실제 적용된 데코레이터, 타입 힌트, 오류 메시지와 종료 코드다.     
+>필수 기술 조건 - 3개 이상 저장 파일, 3개 이상 모듈, 2개 이상 클래스, dataclass 또는 동등한 모델, 제너레이터, 실제 적용된 데코레이터, 타입 힌트, 오류 메시지와 종료 코드다.     
 >선택 과제 중 저장 원자성 강화, 백업, 반복 내역, 콘솔 표 정렬을 반영했다.
 
 #### 필수 구현 기능 간의 관계
@@ -219,7 +226,7 @@ python -m budget_app summary -month 2026-12 -top 3
 
 | 번호 | 기능 | 실행 예시 | 화면에서 확인할 내용 | 실행 화면 |
 |---:|---|---|---|---|
-| 1 | 거래 추가 | 배열 전체 갱신 필요 | `python -m budget_app add` | 대화형 입력, 저장 성공 메시지, 생성된 ID | <img width="840" height="468" alt="image" src="https://github.com/user-attachments/assets/c6e96343-cc99-4d5e-b28e-059ef75c36a4" />|
+| 1 | 거래 추가 | `python -m budget_app add` | 대화형 입력, 저장 성공 메시지, 생성된 ID | <img width="840" height="468" alt="image" src="https://github.com/user-attachments/assets/c6e96343-cc99-4d5e-b28e-059ef75c36a4" />|
 | 2 | 거래 목록 | `python -m budget_app list -limit 5` | 최신순 거래 목록과 제한 개수 |<img width="990" height="146" alt="image" src="https://github.com/user-attachments/assets/9dad86bc-8bbc-4093-b9f5-09207eece014" />|
 | 3 | 거래 검색 | `python -m budget_app search -category 식비 -type expense` | 검색 조건과 검색 결과 |<img width="1110" height="72" alt="image" src="https://github.com/user-attachments/assets/e3358a96-f0e1-4309-b0bf-719e949ea6e9" />|
 | 4 | 월별 요약 | `python -m budget_app summary -month 2026-12 -top 3` | 총수입, 총지출, 잔액, 지출 TOP N |<img width="1055" height="225" alt="image" src="https://github.com/user-attachments/assets/a792c8b6-88f1-44cf-8e70-aed67981b41a" />|
@@ -242,7 +249,7 @@ python -m budget_app summary -month 2026-12 -top 3
 python -m budget_app backup
 ```
 
-예시 출력:
+예시 출력:   
 <img width="848" height="52" alt="image" src="https://github.com/user-attachments/assets/0b0912a9-5f3d-454e-abf5-dfa969e3fdd2" />
 
 ```text
@@ -342,7 +349,9 @@ flowchart TD
     C --> O[터미널 출력]
 ```
 
-예를 들어 `add`는 CLI에서 입력을 수집하고, Service에서 Transaction 객체를 생성하여 카테고리 등록 여부를 확인한다. Repository는 객체를 JSONL로 저장하며 CLI는 반환받은 ID를 출력한다. 파일 저장 방식이 바뀌더라도 CLI까지 수정할 필요를 줄이는 구조다.
+>예를 들어 `add`는 CLI에서 입력을 수집하고, Service에서 Transaction 객체를 생성하여 카테고리 등록 여부를 확인한다.  
+>Repository는 객체를 JSONL로 저장하며 CLI는 반환받은 ID를 출력한다.
+>파일 저장 방식이 바뀌더라도 CLI까지 수정할 필요를 줄이는 구조다.
 
 ### 5.4 계층 간 의존성과 객체 협력
 
