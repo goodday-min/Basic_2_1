@@ -10,6 +10,7 @@
 2. [미션 요구사항과 주요 기능](#2-미션-요구사항과-주요-기능)
 3. [실행 방법](#3-실행-방법)
    - [최종 결과물 화면 캡처](#34-최종-결과물-화면-캡처)
+   - [보너스 과제](#35-보너스-과제)
 4. [프로그램 구조와 실행 흐름](#4-프로그램-구조와-실행-흐름)
 5. [데이터 모델 및 저장 설계](#5-데이터-모델-및-저장-설계)
 6. [핵심 학습 개념](#6-핵심-학습-개념)
@@ -70,7 +71,7 @@ GitHub 주소 : https://github.com/goodday-min/Basic_2_1.git
 | `export` | `-out`과 월 또는 기간 옵션 | CSV 생성 및 건수 출력 |
 
 필수 기술 조건은 3개 이상 저장 파일, 3개 이상 모듈, 2개 이상 클래스, dataclass 또는 동등한 모델, 제너레이터, 실제 적용된 데코레이터, 타입 힌트, 오류 메시지와 종료 코드다.   
-선택 과제 중 저장 원자성 강화를 반영했으며 백업 명령, 반복 거래, 콘솔 표 정렬은 현재 범위에서 제외했다.
+선택 과제 중 저장 원자성 강화, 백업, 반복 내역, 콘솔 표 정렬을 반영했다.
 
 ### 필수 구현 기능 간의 관계
 
@@ -188,6 +189,44 @@ python -m budget_app summary -month 2026-12 -top 3
 | 11 | 오류·종료 코드 | 잘못된 ID | [데이터 없음] 해당 거래 ID의 거래가 없습니다, 종료 코드(1) |<img width="1372" height="95" alt="image" src="https://github.com/user-attachments/assets/7cde380c-fc26-4392-ba1c-c0f81c4b2568" />|
 | 12 | 오류·종료 코드 | 잘못된된 옵션 실행 | usage, unrecognized arguments, 종료 코드(2) |<img width="1357" height="116" alt="image" src="https://github.com/user-attachments/assets/f1e4407b-d324-45f4-a789-93b4d9de3c0d" />|
 
+### 3.5 보너스 과제
+
+#### 3.5.1 백업 기능
+
+`backup` 실행 시 현재 저장 폴더의 JSONL 파일을 타임스탬프가 포함된 폴더에 복사한다. 외부 라이브러리 없이 Python 표준 라이브러리로 파일을 백업하며, 복구에 사용할 수 있도록 원본 파일을 보존한다.
+
+```bash
+python -m budget_app backup
+```
+
+예시 출력:
+
+```text
+[백업 완료] 4개 파일 | 저장 위치: data/backups/20261215_143000
+```
+
+#### 3.5.2 반복 내역 기능
+
+월급·월세처럼 매월 반복되는 거래를 규칙으로 등록하고 특정 월에 자동 생성한다. 반복 규칙은 `data/recurring.jsonl`에 저장하며, 같은 월에 같은 규칙을 다시 실행해도 중복 거래를 만들지 않는다.
+
+```bash
+python -m budget_app repeat add -name 월세 -day 1 -type expense -category 기타 -amount 500000 -memo 월세
+python -m budget_app repeat list
+python -m budget_app repeat generate -month 2026-12
+```
+
+반복 생성일은 매월 1~28일로 제한해 모든 달에서 유효한 날짜를 보장한다.
+
+#### 3.5.3 출력 포맷 테이블 정렬
+
+`list`와 `search` 결과는 외부 표 라이브러리 없이 열 너비를 맞춘 표 형태로 출력한다. 금액·날짜·카테고리·메모·태그를 열 단위로 확인할 수 있어 콘솔 가독성을 높인다.
+
+```text
+ID                                   | 날짜       | 유형      | 카테고리 | 금액       | 메모         | 태그
+-------------------------------------+------------+-----------+----------+------------+--------------+-----
+...
+```
+
 
 ## 4. 프로그램 구조와 실행 흐름
 
@@ -222,6 +261,8 @@ budget-project/
 │   ├── transactions.jsonl
 │   ├── categories.jsonl
 │   ├── budgets.jsonl
+│   ├── recurring.jsonl
+│   ├── backups/                 # backup 실행 시 타임스탬프별 생성
 │   └── logs/app.log
 ├── tests/
 │   ├── test_models.py

@@ -124,3 +124,10 @@ class BudgetRepository(JsonlRepository):
         self._rewrite(rows())
     def find_by_month(self, month: str) -> Budget | None:
         return next((b for b in (self._restore(Budget,r) for r in self._iter_rows()) if b.month == month),None)
+
+class RecurringRepository(JsonlRepository):
+    def find_all(self) -> list[dict]: return list(self._iter_rows())
+    def save(self, rule: dict) -> None:
+        if any(r.get('name') == rule['name'] for r in self._iter_rows()):
+            raise ValidationError(f"이미 등록된 반복 내역: {rule['name']}")
+        self._append(rule)

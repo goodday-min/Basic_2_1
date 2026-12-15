@@ -9,7 +9,7 @@ from itertools import islice
 from pathlib import Path
 from collections.abc import Iterator
 from .models import Transaction, Category, Budget
-from .repositories import TransactionRepository, CategoryRepository, BudgetRepository
+from .repositories import TransactionRepository, CategoryRepository, BudgetRepository, RecurringRepository
 from .exceptions import (ValidationError, TransactionNotFoundError, CategoryNotFoundError, CategoryInUseError, StorageError)
 from .validators import validate_date, validate_month, validate_type, validate_category
 from .decorators import log_execution, measure_time
@@ -129,6 +129,27 @@ class BudgetService:
         if b is None: return None
         if total_expense is None: total_expense=sum(t.amount for t in self.transaction_repo.iter_all() if t.date.startswith(month) and t.is_expense())
         return dict(budget=b.amount,spent=total_expense,remaining=b.amount-total_expense,usage_rate=total_expense/b.amount*100,is_exceeded=total_expense>b.amount)
+
+class RecurringService:
+    def __init__(self, repo: RecurringRepository, transaction_service: TransactionService):
+        self.repo=repo; self.transaction_service=transaction_service
+    def add(self,name: str,day: int,type: str,category: str,amount: int,memo: str='',tags: list[str] | None=None) -> dict:
+        if not isinstance(day,int) or not 1 <= day <= 28: raise ValidationError('반복 생성일은 1~28일이어야 합니다.')
+        # Transaction으로 유형·카테고리·금액·메모·태그 규칙을 동일하게 검증한다.
+        candidate=Transaction('2000-01-01',type,category,amount,memo,tags or [])
+        self.transaction_service._check_category(candidate.category)
+        rule=dict(name=name.strip(),day=day,type=type,category=category,amount=amount,memo=memo,tags=tags or [])
+        if not rule['name']: raise ValidationError('반복 내역 이름을 입력하세요.')
+        self.repo.save(rule); return rule
+    def list_all(self) -> list[dict]: return self.repo.find_all()
+    def generate(self,month: str) -> int:
+        validate_month(month); count=0
+        for rule in self.repo.find_all():
+            date=f'{month}-{rule["day"]:02d}'
+            marker=f'[반복:{rule["name"]}]'
+            if any(t.date==date and marker in t.memo for t in self.transaction_service.transaction_repo.iter_all()): continue
+            self.transaction_service.add(date,rule['type'],rule['category'],rule['amount'],f'{marker} {rule["memo"]}'.strip(),rule.get('tags',[])); count+=1
+        return count
 
 class ReportService:
     def __init__(self,transaction_repo: TransactionRepository,budget_service: BudgetService):

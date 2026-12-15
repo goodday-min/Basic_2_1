@@ -1,17 +1,36 @@
 import argparse
 import logging
+import shutil
 import sys
+from datetime import datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from .models import Transaction
-from .repositories import TransactionRepository, CategoryRepository, BudgetRepository
-from .services import TransactionService, CategoryService, BudgetService, ReportService, CsvService
+from .repositories import TransactionRepository, CategoryRepository, BudgetRepository, RecurringRepository
+from .services import TransactionService, CategoryService, BudgetService, ReportService, CsvService, RecurringService
 from .exceptions import BudgetAppError, ValidationError, TransactionNotFoundError, CategoryInUseError
 from .validators import validate_amount, validate_date
 
 def parse_tags(value: str) -> list[str]: return [t.strip() for t in value.split(',') if t.strip()]
 def print_transaction(t: Transaction) -> None:
     print(f'ID: {t.id} | {t.date} | {t.type} | {t.category} | {t.amount:,}원 | {t.memo} | {", ".join(t.tags)}')
+def print_table(rows: list[Transaction]) -> None:
+    headers=['ID','날짜','유형','카테고리','금액','메모','태그']
+    values=[[t.id,t.date,t.type,t.category,f'{t.amount:,}원',t.memo,', '.join(t.tags)] for t in rows]
+    widths=[max([len(headers[i])]+[len(row[i]) for row in values]) for i in range(len(headers))]
+    print(' | '.join(headers[i].ljust(widths[i]) for i in range(len(headers))))
+    print('-+-'.join('-'*width for width in widths))
+    for row in values: print(' | '.join(row[i].ljust(widths[i]) for i in range(len(headers))))
+def print_stream_table(rows) -> int:
+    headers=['ID','날짜','유형','카테고리','금액','메모','태그']; widths=[36,10,10,10,12,20,20]
+    printed=False; count=0
+    for t in rows:
+        if not printed:
+            print(' | '.join(headers[i].ljust(widths[i]) for i in range(len(headers))))
+            print('-+-'.join('-'*width for width in widths)); printed=True
+        values=[t.id,t.date,t.type,t.category,f'{t.amount:,}원',t.memo,', '.join(t.tags)]
+        print(' | '.join(values[i][:widths[i]].ljust(widths[i]) for i in range(len(headers)))); count+=1
+    return count
 
 def prompt_date() -> str:
     while True:
@@ -61,7 +80,7 @@ def handle_add(args,service):
 def handle_list(args,service):
     rows=service.list_recent(args.limit)
     if not rows: print('등록된 거래가 없습니다.')
-    for t in rows: print_transaction(t)
+    else: print_table(rows)
 def handle_update(args,service):
     changes={k:getattr(args,k) for k in ('date','type','category','amount','memo','tags') if getattr(args,k) is not None}
     if 'tags' in changes: changes['tags']=parse_tags(changes['tags'])
@@ -70,9 +89,7 @@ def handle_update(args,service):
 def handle_delete(args,service):
     service.delete(args.id); print('[삭제 완료]')
 def handle_search(args,service):
-    count=0
-    for t in service.search_recent(start_date=args.start_date,end_date=args.end_date,category=args.category,type=args.type,keyword=args.q,tag=args.tag):
-        print_transaction(t); count+=1
+    count=print_stream_table(service.search_recent(start_date=args.start_date,end_date=args.end_date,category=args.category,type=args.type,keyword=args.q,tag=args.tag))
     print(f'총 {count}건 검색되었습니다.' if count else '검색 조건에 해당하는 거래가 없습니다.')
 def handle_summary(args,service):
     r=service.monthly_summary(args.month,args.top)
@@ -99,6 +116,21 @@ def handle_import(args,service): print(f'[가져오기 완료] {service.import_c
 def handle_export(args,service):
     count=service.export_csv(args.out,args.month,args.start_date,args.end_date)
     print(f'[내보내기 완료] {count}건 | 저장 위치: {args.out}')
+def handle_backup(args,service):
+    source=Path(args.data_dir); stamp=datetime.now().strftime('%Y%m%d_%H%M%S'); target=source/'backups'/stamp; target.mkdir(parents=True,exist_ok=True)
+    copied=0
+    for name in ('transactions.jsonl','categories.jsonl','budgets.jsonl','recurring.jsonl'):
+        path=source/name
+        if path.exists(): shutil.copy2(path,target/name); copied+=1
+    print(f'[백업 완료] {copied}개 파일 | 저장 위치: {target}')
+def handle_recurring_add(args,service):
+    rule=service.add(args.name,args.day,args.type,args.category,args.amount,args.memo or '',parse_tags(args.tags or ''))
+    print(f'[반복 내역 등록 완료] {rule["name"]}')
+def handle_recurring_list(args,service):
+    rows=service.list_all()
+    if not rows: print('등록된 반복 내역이 없습니다.')
+    for r in rows: print(f'{r["name"]} | 매월 {r["day"]}일 | {r["type"]} | {r["category"]} | {r["amount"]:,}원 | {r["memo"]}')
+def handle_recurring_generate(args,service): print(f'[반복 내역 생성 완료] {service.generate(args.month)}건 | 대상 월: {args.month}')
 def build_parser() -> argparse.ArgumentParser:
     p=argparse.ArgumentParser(description='나만의 용돈 기입장')
     def add_help_alias(parser):
@@ -131,6 +163,13 @@ def build_parser() -> argparse.ArgumentParser:
         child=cat_sub.add_parser(name); child.set_defaults(func=func); add_help_alias(child)
     option(command('import',handle_import,'CSV 가져오기'),'from',dest='csv_path',required=True)
     q=command('export',handle_export,'CSV 내보내기'); option(q,'out',required=True); option(q,'month'); option(q,'from',dest='start_date'); option(q,'to',dest='end_date')
+    command('backup',handle_backup,'데이터 백업')
+    recurring=sub.add_parser('repeat',help='반복 내역 관리'); add_help_alias(recurring); repeat_sub=recurring.add_subparsers(dest='repeat_command',required=True)
+    q=repeat_sub.add_parser('add'); add_help_alias(q)
+    for name in ('name','category','memo','tags'): option(q,name)
+    option(q,'day',required=True,type=int); option(q,'type',required=True,choices=['income','expense']); option(q,'amount',required=True,type=int); q.set_defaults(func=handle_recurring_add)
+    q=repeat_sub.add_parser('list'); add_help_alias(q); q.set_defaults(func=handle_recurring_list)
+    q=repeat_sub.add_parser('generate'); add_help_alias(q); option(q,'month',required=True); q.set_defaults(func=handle_recurring_generate)
     return p
 
 def setup_logging(data_dir: Path) -> None:
@@ -145,9 +184,10 @@ def main() -> int:
         tr=TransactionRepository(path/'transactions.jsonl'); cr=CategoryRepository(path/'categories.jsonl'); br=BudgetRepository(path/'budgets.jsonl')
         ts=TransactionService(tr,cr); ts.initialize_categories()
         for repo in (tr,br): repo.file_path.touch(exist_ok=True)
+        rr=RecurringRepository(path/'recurring.jsonl'); rr.file_path.touch(exist_ok=True)
         cs=CategoryService(cr,tr); bs=BudgetService(br,tr); rs=ReportService(tr,bs); csvs=CsvService(ts)
         services=dict.fromkeys(('add','list','update','delete','search'),ts)
-        services.update({'category':cs,'budget':bs,'summary':rs,'import':csvs,'export':csvs})
+        services.update({'category':cs,'budget':bs,'summary':rs,'import':csvs,'export':csvs,'backup':None,'repeat':RecurringService(rr,ts)})
         args.func(args,services[args.command]); return 0
     except TransactionNotFoundError as e:
         logging.warning('거래 데이터 없음: %s',e)
