@@ -253,31 +253,32 @@ ID                                   | 날짜       | 유형      | 카테고리
 ### 4.1 디렉터리 구조
 
 ```text
-budget-project/
-├── budget_app/
-│   ├── __init__.py
-│   ├── __main__.py
-│   ├── cli.py
-│   ├── models.py
-│   ├── repositories.py
-│   ├── services.py
-│   ├── validators.py
-│   ├── exceptions.py
-│   └── decorators.py
-├── data/                       # 사용 시 생성
-│   ├── transactions.jsonl
-│   ├── categories.jsonl
-│   ├── budgets.jsonl
-│   ├── recurring.jsonl
-│   ├── backups/                 # backup 실행 시 타임스탬프별 생성
-│   └── logs/app.log
-├── tests/
-│   ├── test_models.py
-│   ├── test_repositories.py
-│   ├── test_services.py
-│   └── test_decorators.py
-├── .gitignore
-└── README.md
+budget-project/                         # 프로젝트 최상위 폴더
+├── budget_app/                         # 가계부 애플리케이션 패키지
+│   ├── __init__.py                     # Python 패키지 초기화
+│   ├── __main__.py                     # python -m budget_app 실행 진입점
+│   ├── cli.py                          # 명령어 파싱, 대화형 입력, 결과 출력
+│   ├── models.py                       # Transaction·Category·Budget 데이터 모델
+│   ├── repositories.py                 # JSONL 파일 읽기·쓰기·원자적 교체
+│   ├── services.py                     # 거래·카테고리·예산 업무 규칙과 집계
+│   ├── validators.py                   # 날짜·금액·유형·카테고리 입력 검증
+│   ├── exceptions.py                   # 애플리케이션 전용 예외 정의
+│   └── decorators.py                   # 실행 로그와 처리 시간 측정 데코레이터
+├── data/                               # 기본 영구 저장 폴더
+│   ├── transactions.jsonl              # 거래 데이터: 날짜·유형·금액·메모·태그
+│   ├── categories.jsonl                # 등록된 카테고리 목록
+│   ├── budgets.jsonl                   # 월별 예산 데이터
+│   ├── recurring.jsonl                 # 반복 내역 규칙 데이터
+│   ├── backups/                        # backup 실행 시 타임스탬프별 백업
+│   └── logs/app.log                   # 실행·오류·처리 시간 로그
+├── tests/                              # 자동화 테스트 코드
+│   ├── test_models.py                  # 데이터 모델과 필드 검증 테스트
+│   ├── test_repositories.py            # 파일 저장소와 원자적 교체 테스트
+│   ├── test_services.py                # CRUD·검색·예산·CSV 업무 규칙 테스트
+│   ├── test_cli.py                     # 실제 명령어 실행과 종료 코드 테스트
+│   └── test_decorators.py              # 로그·시간 측정 데코레이터 테스트
+├── .gitignore                          # 데이터·로그·캐시 등 Git 제외 규칙
+└── README.md                           # 설치·실행 방법, 구조, 검증 결과 문서
 ```
 
 ### 4.2 계층별 책임
