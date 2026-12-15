@@ -1,0 +1,124 @@
+test_budget_csv_category (test_cli.TestCLI.test_budget_csv_category) ... ok
+test_corruption (test_cli.TestCLI.test_corruption) ... ok
+test_crud (test_cli.TestCLI.test_crud) ... ok
+test_errors (test_cli.TestCLI.test_errors) ... ok
+test_help (test_cli.TestCLI.test_help) ... ok
+test_failure (test_decorators.TestDecorators.test_failure) ... ok
+test_success (test_decorators.TestDecorators.test_success) ... ok
+test_amount (test_models.TestModels.test_amount) ... ok
+test_bad_month (test_models.TestModels.test_bad_month) ... ok
+test_budget (test_models.TestModels.test_budget) ... ok
+test_category (test_models.TestModels.test_category) ... ok
+test_date (test_models.TestModels.test_date) ... ok
+test_empty_category (test_models.TestModels.test_empty_category) ... ok
+test_tags (test_models.TestModels.test_tags) ... ok
+test_type (test_models.TestModels.test_type) ... ok
+test_uuid (test_models.TestModels.test_uuid) ... ok
+test_valid (test_models.TestModels.test_valid) ... ok
+test_atomic (test_repositories.TestRepositories.test_atomic) ... ok
+test_batch_duplicate (test_repositories.TestRepositories.test_batch_duplicate) ... ok
+test_budget_upsert (test_repositories.TestRepositories.test_budget_upsert) ... ok
+test_category (test_repositories.TestRepositories.test_category) ... ok
+test_corruption (test_repositories.TestRepositories.test_corruption) ... ok
+test_delete (test_repositories.TestRepositories.test_delete) ... ok
+test_duplicate (test_repositories.TestRepositories.test_duplicate) ... ok
+test_duplicate_category (test_repositories.TestRepositories.test_duplicate_category) ... ok
+test_empty (test_repositories.TestRepositories.test_empty) ... ok
+test_missing (test_repositories.TestRepositories.test_missing) ... ok
+test_save (test_repositories.TestRepositories.test_save) ... ok
+test_update (test_repositories.TestRepositories.test_update) ... ok
+test_budget (test_services.TestServices.test_budget) ... ok
+test_category (test_services.TestServices.test_category) ... [실행 실패] CategoryService.remove
+Traceback (most recent call last):
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 9, in wrapper
+    try: result = func(*args, **kwargs)
+                  ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 21, in wrapper
+    try: return func(*args, **kwargs)
+                ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 112, in remove
+    if any(t.category==name for t in self.transaction_repo.iter_all()): raise CategoryInUseError(f'사용 중인 카테고리: {name}')
+                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+budget_app.exceptions.CategoryInUseError: 사용 중인 카테고리: 식비
+ok
+test_csv_rollback (test_services.TestServices.test_csv_rollback) ... [실행 실패] CsvService.import_csv
+Traceback (most recent call last):
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 165, in _read_csv
+    t=Transaction(row['date'],row['type'],row['category'],int(row['amount']),row.get('memo') or '',(row.get('tags') or '').split(','))
+  File "<string>", line 10, in __init__
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/models.py", line 18, in __post_init__
+    self.amount = validate_amount(self.amount)
+                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/validators.py", line 15, in validate_amount
+    if type(amount) is not int or amount <= 0: raise ValidationError('금액은 양의 정수여야 합니다.')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+budget_app.exceptions.ValidationError: 금액은 양의 정수여야 합니다.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 9, in wrapper
+    try: result = func(*args, **kwargs)
+                  ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 21, in wrapper
+    try: return func(*args, **kwargs)
+                ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 173, in import_csv
+    return self.transaction_service.transaction_repo.append_many(self._read_csv(Path(file_path)))
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/repositories.py", line 72, in append_many
+    self._rewrite(rows())
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/repositories.py", line 29, in _rewrite
+    for row in rows: f.write(json.dumps(row, ensure_ascii=False)+'\n')
+               ^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/repositories.py", line 66, in rows
+    for t in transactions:
+             ^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 167, in _read_csv
+    except (ValueError,TypeError,ValidationError,CategoryNotFoundError) as e: raise ValidationError(f'CSV {reader.line_num}번째 줄: {e}') from e
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+budget_app.exceptions.ValidationError: CSV 3번째 줄: 금액은 양의 정수여야 합니다.
+ok
+test_csv_roundtrip (test_services.TestServices.test_csv_roundtrip) ... ok
+test_empty (test_services.TestServices.test_empty) ... ok
+test_external_merge (test_services.TestServices.test_external_merge) ... ok
+test_list (test_services.TestServices.test_list) ... ok
+test_protected (test_services.TestServices.test_protected) ... [실행 실패] CsvService.export_csv
+Traceback (most recent call last):
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 9, in wrapper
+    try: result = func(*args, **kwargs)
+                  ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 21, in wrapper
+    try: return func(*args, **kwargs)
+                ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 191, in export_csv
+    if any(path.resolve()==p.resolve() or (path.exists() and p.exists() and path.samefile(p)) for p in protected): raise ValidationError('데이터 파일에는 내보낼 수 없습니다.')
+                                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+budget_app.exceptions.ValidationError: 데이터 파일에는 내보낼 수 없습니다.
+ok
+test_range (test_services.TestServices.test_range) ... ok
+test_search (test_services.TestServices.test_search) ... ok
+test_summary (test_services.TestServices.test_summary) ... ok
+test_unknown_category (test_services.TestServices.test_unknown_category) ... [실행 실패] TransactionService.add
+Traceback (most recent call last):
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 9, in wrapper
+    try: result = func(*args, **kwargs)
+                  ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/decorators.py", line 21, in wrapper
+    try: return func(*args, **kwargs)
+                ~~~~^^^^^^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 32, in add
+    self._check_category(t.category)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/mnt/data/user/codyssey/allinone/Basic/budget-project/budget_app/services.py", line 27, in _check_category
+    if not self.category_repo.exists(name): raise CategoryNotFoundError(f'등록되지 않은 카테고리: {name}. category add로 등록하세요.')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+budget_app.exceptions.CategoryNotFoundError: 등록되지 않은 카테고리: unknown. category add로 등록하세요.
+ok
+test_update (test_services.TestServices.test_update) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 26.116s
+
+OK

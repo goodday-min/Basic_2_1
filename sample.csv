@@ -1,0 +1,5 @@
+date,type,category,amount,memo,tags
+2026-12-12,income,용돈,50000,12월 용돈,
+2026-12-13,expense,식비,8000,점심,"식사,친구"
+2026-12-14,expense,교통비,1500,버스,교통
+2026-12-14,expense,간식,3000,아이스크림,
