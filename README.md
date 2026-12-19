@@ -1,4 +1,4 @@
-### AI/SW BASIC 2-1 
+### codysse AI/SW BASIC 2-1 
 # 나만의 용돈 기입장 | Budget App
 
 > Python 표준 라이브러리로 설계하는 파일 기반 CLI 가계부 — 데이터 영속성, 스트리밍 처리, 모듈화와 저장 안정성에 집중한 프로젝트
